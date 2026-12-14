@@ -45,12 +45,18 @@ jobs:
         run: |
           set -o pipefail
           if [ "${{ steps.key.outputs.signed }}" = "true" ]; then TASK=assembleRelease; else TASK=assembleDebug; fi
-          gradle "$TASK" --no-daemon --stacktrace 2>&1 | tee build.log
+          ok=0
+          for attempt in 1 2 3; do
+            if gradle "$TASK" --no-daemon --stacktrace 2>&1 | tee -a build.log; then ok=1; break; fi
+            echo "Attempt $attempt failed"
+            sleep 10
+          done
+          [ "$ok" = "1" ]
 
       - name: Show errors
         if: failure()
         run: |
-          grep -E "^e: |error:|What went wrong|Execution failed" -A3 build.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done
+          { grep -E "^e: " build.log | head -20; awk '/What went wrong/{p=1} p{print} /Try:/{p=0}' build.log | head -30; } | while IFS= read -r l; do echo "::error::$l"; done
 
       - name: Rename APK
         if: steps.key.outputs.signed == 'true'
