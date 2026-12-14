@@ -33,6 +33,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var prefs: Prefs
     private lateinit var accessStatus: TextView
     private lateinit var callStatus: TextView
+    private lateinit var accessibilityStatus: TextView
     private lateinit var appsButton: Button
     private lateinit var languageSpinner: Spinner
     private lateinit var voiceSpinner: Spinner
@@ -118,6 +119,12 @@ class MainActivity : AppCompatActivity() {
         root.addView(accessStatus)
         root.addView(button("Open notification access") {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        })
+        root.addView(plain("If notification access will not switch on, use Accessibility instead (one of the two is enough):"))
+        accessibilityStatus = plain("")
+        root.addView(accessibilityStatus)
+        root.addView(button("Open accessibility settings") {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
         callStatus = plain("")
         root.addView(callStatus)
@@ -300,9 +307,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun accessibilityEnabled(): Boolean {
+        val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+            ?: return false
+        return enabled.split(':').any {
+            it.contains(packageName) && it.contains("ReaderAccessibilityService")
+        }
+    }
+
     private fun refresh() {
         val access = NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
         accessStatus.text = if (access) "Notification access: ON" else "Notification access: OFF (tap the button below)"
+        accessibilityStatus.text =
+            if (accessibilityEnabled()) "Accessibility access: ON" else "Accessibility access: OFF"
         callStatus.text = if (callPermissionsGranted()) "Call announcements: ON" else "Call announcements: OFF (tap the button below)"
         appsButton.text = "Choose apps (${prefs.enabledApps.size} selected)"
     }

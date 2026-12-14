@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Notification Reader</string>
+    <string name="accessibility_description">Reads notification pop-ups aloud. It does not read anything else on your screen.</string>
 </resources>
