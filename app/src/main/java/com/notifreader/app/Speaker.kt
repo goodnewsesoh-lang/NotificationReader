@@ -115,9 +115,8 @@ object Speaker {
     private fun requestFocus() {
         val am = appContext?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
         if (Build.VERSION.SDK_INT >= 26) {
-            var request = focusRequest
-            if (request == null) {
-                request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            val request: AudioFocusRequest = focusRequest
+                ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
                     .setAudioAttributes(
                         AudioAttributes.Builder()
                             .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
@@ -125,8 +124,7 @@ object Speaker {
                             .build()
                     )
                     .build()
-                focusRequest = request
-            }
+            focusRequest = request
             am.requestAudioFocus(request)
         } else {
             am.requestAudioFocus(
